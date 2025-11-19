@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { getCategories, addCategory } from '../db/repository';
+import { getCategories, addCategory, deleteCategory } from '../db/repository';
 import { Category } from '../types';
 
 const PRESET_COLORS = [
@@ -32,6 +32,7 @@ export const CategoriesScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
+  const [customColorInput, setCustomColorInput] = useState('');
 
   const loadCategories = async () => {
     const cats = await getCategories();
@@ -51,8 +52,16 @@ export const CategoriesScreen = () => {
     }
 
     try {
-      await addCategory(newCategoryName.trim(), selectedColor);
+      const colorToUse = customColorInput.trim() || selectedColor;
+      // Validate hex color
+      if (!/^#[0-9A-F]{6}$/i.test(colorToUse)) {
+        Alert.alert('Error', 'Please enter a valid hex color (e.g., #FF5733)');
+        return;
+      }
+      
+      await addCategory(newCategoryName.trim(), colorToUse);
       setNewCategoryName('');
+      setCustomColorInput('');
       setSelectedColor(PRESET_COLORS[0]);
       setModalVisible(false);
       loadCategories();
@@ -63,10 +72,39 @@ export const CategoriesScreen = () => {
     }
   };
 
+  const handleDeleteCategory = async (id: number, name: string) => {
+    Alert.alert(
+      'Delete Category',
+      `Are you sure you want to delete "${name}"? This will fail if the category has transactions.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteCategory(id);
+              loadCategories();
+              Alert.alert('Success', 'Category deleted successfully');
+            } catch (error: any) {
+              Alert.alert('Cannot Delete', error.message || 'Failed to delete category');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const renderCategory = ({ item }: { item: Category }) => (
     <View style={styles.categoryRow}>
       <View style={[styles.colorIndicator, { backgroundColor: item.color }]} />
       <Text style={styles.categoryName}>{item.name}</Text>
+      <TouchableOpacity
+        onPress={() => handleDeleteCategory(item.id, item.name)}
+        style={styles.deleteBtn}
+      >
+        <Ionicons name="trash-outline" size={20} color="#EF4444" />
+      </TouchableOpacity>
     </View>
   );
 
@@ -113,7 +151,7 @@ export const CategoriesScreen = () => {
               placeholderTextColor="#9CA3AF"
             />
 
-            <Text style={styles.colorLabel}>Select Color</Text>
+            <Text style={styles.colorLabel}>Select Preset Color</Text>
             <View style={styles.colorGrid}>
               {PRESET_COLORS.map((color) => (
                 <TouchableOpacity
@@ -121,16 +159,38 @@ export const CategoriesScreen = () => {
                   style={[
                     styles.colorOption,
                     { backgroundColor: color },
-                    selectedColor === color && styles.colorOptionSelected,
+                    selectedColor === color && !customColorInput && styles.colorOptionSelected,
                   ]}
-                  onPress={() => setSelectedColor(color)}
+                  onPress={() => {
+                    setSelectedColor(color);
+                    setCustomColorInput('');
+                  }}
                 >
-                  {selectedColor === color && (
+                  {selectedColor === color && !customColorInput && (
                     <Ionicons name="checkmark" size={20} color="#FFFFFF" />
                   )}
                 </TouchableOpacity>
               ))}
             </View>
+
+            <Text style={styles.colorLabel}>Or Enter Custom Hex Color</Text>
+            <TextInput
+              style={styles.input}
+              value={customColorInput}
+              onChangeText={(text) => {
+                setCustomColorInput(text.toUpperCase());
+                if (text.trim()) setSelectedColor('');
+              }}
+              placeholder="#FF5733"
+              placeholderTextColor="#9CA3AF"
+              maxLength={7}
+            />
+            {customColorInput && (
+              <View style={styles.previewRow}>
+                <Text style={styles.previewLabel}>Preview:</Text>
+                <View style={[styles.colorPreview, { backgroundColor: customColorInput }]} />
+              </View>
+            )}
 
             <TouchableOpacity style={styles.modalSubmitButton} onPress={handleAddCategory}>
               <Text style={styles.modalSubmitText}>Add Category</Text>
@@ -170,9 +230,13 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   categoryName: {
+    flex: 1,
     fontSize: 16,
     fontWeight: '500',
     color: '#111827',
+  },
+  deleteBtn: {
+    padding: 8,
   },
   emptyState: {
     padding: 32,
@@ -207,7 +271,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 24,
-    minHeight: 300,
+    minHeight: 400,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -250,6 +314,23 @@ const styles = StyleSheet.create({
   colorOptionSelected: {
     borderWidth: 3,
     borderColor: '#111827',
+  },
+  previewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+    gap: 12,
+  },
+  previewLabel: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  colorPreview: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
   },
   modalSubmitButton: {
     backgroundColor: '#3B82F6',

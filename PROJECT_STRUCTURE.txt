@@ -1,0 +1,128 @@
+C:\ExpTrac\
+│
+├── 📱 App.tsx                          Main app entry point with navigation
+│
+├── 📦 package.json                     Dependencies and scripts
+├── ⚙️  app.json                         Expo configuration
+├── 📝 tsconfig.json                    TypeScript config
+├── 🚫 .gitignore                       Git ignore rules
+│
+├── 📖 Documentation
+│   ├── START_HERE.txt                  ⭐ READ THIS FIRST!
+│   ├── SETUP.md                        Quick setup guide
+│   ├── QUICKSTART.md                   3-minute instructions
+│   ├── README.md                       Complete documentation
+│   └── PROJECT_STRUCTURE.txt           This file
+│
+├── 🪟 START.bat                        Double-click to run (Windows)
+│
+└── 📁 src/
+    │
+    ├── 📄 types.ts                     TypeScript interfaces
+    │
+    ├── 🧩 components/
+    │   ├── TransactionRow.tsx          Transaction list item
+    │   ├── LoanRow.tsx                 Loan item with urgency badge
+    │   └── SimpleChart.tsx             Monthly bar chart
+    │
+    ├── 📱 screens/
+    │   ├── DashboardScreen.tsx         Main dashboard (totals + chart)
+    │   ├── AddTransactionScreen.tsx    Add expense form
+    │   ├── CategoriesScreen.tsx        Manage categories
+    │   ├── LoansScreen.tsx             Lent/Owed loans view
+    │   └── AddLoanScreen.tsx           Add loan form
+    │
+    ├── 🗄️  db/
+    │   ├── db.ts                       SQLite setup & schema
+    │   └── repository.ts               20+ CRUD functions
+    │
+    └── 🛠️  utils/
+        └── seedData.ts                 Sample data generator
+
+
+Key Files to Know:
+==================
+
+🎯 App.tsx
+   - Main entry point
+   - Sets up navigation
+   - Initializes database
+
+🗄️  src/db/db.ts
+   - Creates 3 tables: categories, transactions, loans
+   - Seeds 5 default categories
+   - SQLite initialization
+
+🔧 src/db/repository.ts
+   - addTransaction(), getTotalForDate()
+   - addLoan(), markLoanReturned()
+   - getTotalsForLoans(), getMonthlySpendByDay()
+   - All database operations
+
+📱 src/screens/DashboardScreen.tsx
+   - Shows today's total
+   - Shows month total
+   - Displays loans summary
+   - Monthly chart
+   - Transaction list
+
+🧩 src/components/LoanRow.tsx
+   - Color-coded: Lent (teal), Owed (amber)
+   - Urgency badges (!, !!, !!!)
+   - Mark as returned button
+
+
+Database Schema:
+================
+
+categories
+├── id (INTEGER PRIMARY KEY)
+├── name (TEXT)
+├── color (TEXT)
+└── created_at (TEXT)
+
+transactions
+├── id (INTEGER PRIMARY KEY)
+├── amount (REAL)
+├── date (TEXT YYYY-MM-DD)
+├── categoryId (INTEGER FK)
+├── note (TEXT)
+└── created_at (TEXT)
+
+loans
+├── id (INTEGER PRIMARY KEY)
+├── direction (TEXT: 'lent' or 'owed')
+├── person_name (TEXT)
+├── amount (REAL)
+├── date (TEXT YYYY-MM-DD)
+├── reason (TEXT)
+├── urgency (INTEGER 0-3)
+├── returned (INTEGER 0 or 1)
+└── created_at (TEXT)
+
+
+Tech Stack:
+===========
+
+Framework:
+- React Native 0.76.5
+- Expo SDK 52
+- TypeScript 5.3
+
+Navigation:
+- @react-navigation/native 7.0
+- @react-navigation/native-stack 7.1
+
+Database:
+- expo-sqlite 15.0 (SQLite)
+
+Charts:
+- react-native-svg 15.8
+- victory-native 37.3
+
+Icons:
+- @expo/vector-icons 14.0
+
+
+Total Files: 17 source files + 5 docs = 22 files
+Total Size: ~80KB (before node_modules)

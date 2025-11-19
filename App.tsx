@@ -9,6 +9,7 @@ import { AddTransactionScreen } from './src/screens/AddTransactionScreen';
 import { CategoriesScreen } from './src/screens/CategoriesScreen';
 import { LoansScreen } from './src/screens/LoansScreen';
 import { AddLoanScreen } from './src/screens/AddLoanScreen';
+import { AllTransactionsScreen } from './src/screens/AllTransactionsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -88,6 +89,11 @@ export default function App() {
             name="AddLoan"
             component={AddLoanScreen}
             options={{ title: 'Add Loan' }}
+          />
+          <Stack.Screen
+            name="AllTransactions"
+            component={AllTransactionsScreen}
+            options={{ title: 'All Transactions' }}
           />
         </Stack.Navigator>
       </NavigationContainer>

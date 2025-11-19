@@ -21,11 +21,18 @@ export const SimpleChart: React.FC<SimpleChartProps> = ({ data, month, year }) =
     );
   }
 
-  // Format data for Victory
+  // Format data for Victory with proper date labels
   const chartData = data.map((item) => ({
     x: item.day,
     y: item.amount,
+    label: `${item.day}/${month + 1}`, // Format as "day/month"
   }));
+
+  // Calculate Y-axis domain with better intervals
+  const maxAmount = Math.max(...data.map((d) => d.amount));
+  const yAxisMax = Math.ceil(maxAmount / 500) * 500; // Round up to nearest 500
+  const tickCount = Math.min(6, Math.ceil(yAxisMax / 500) + 1);
+  const tickValues = Array.from({ length: tickCount }, (_, i) => (i * yAxisMax) / (tickCount - 1));
 
   const monthNames = [
     'January',
@@ -49,22 +56,36 @@ export const SimpleChart: React.FC<SimpleChartProps> = ({ data, month, year }) =
       </Text>
       <VictoryChart
         width={chartWidth}
-        height={200}
+        height={220}
         theme={VictoryTheme.material}
-        domainPadding={{ x: 10 }}
+        domainPadding={{ x: 20 }}
+        domain={{ y: [0, yAxisMax] }}
       >
         <VictoryAxis
+          tickValues={chartData.map((d) => d.x)}
+          tickFormat={(t) => {
+            const dataPoint = chartData.find((d) => d.x === t);
+            return dataPoint ? `${t}/${month + 1}` : t;
+          }}
           style={{
             axis: { stroke: '#E5E7EB' },
-            tickLabels: { fontSize: 10, fill: '#6B7280' },
+            tickLabels: { 
+              fontSize: 10, 
+              fill: '#6B7280',
+              angle: -45,
+              textAnchor: 'end',
+              padding: 5,
+            },
           }}
         />
         <VictoryAxis
           dependentAxis
+          tickValues={tickValues}
+          tickFormat={(t) => `₹${t}`}
           style={{
             axis: { stroke: '#E5E7EB' },
             tickLabels: { fontSize: 10, fill: '#6B7280' },
-            grid: { stroke: '#F3F4F6' },
+            grid: { stroke: '#F3F4F6', strokeDasharray: '3,3' },
           }}
         />
         <VictoryBar
@@ -73,6 +94,7 @@ export const SimpleChart: React.FC<SimpleChartProps> = ({ data, month, year }) =
             data: { fill: '#3B82F6' },
           }}
           cornerRadius={{ top: 4 }}
+          barWidth={15}
         />
       </VictoryChart>
     </View>

@@ -140,7 +140,12 @@ export const DashboardScreen = ({ navigation }: any) => {
 
       {/* Today's Transactions */}
       <View style={styles.transactionsSection}>
-        <Text style={styles.sectionTitle}>Today's Transactions</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Today's Transactions</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('AllTransactions')}>
+            <Text style={styles.viewAllText}>View All →</Text>
+          </TouchableOpacity>
+        </View>
         {todayTransactions.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyText}>No transactions today</Text>

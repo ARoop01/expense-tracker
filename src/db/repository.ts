@@ -26,6 +26,21 @@ export const addCategory = async (name: string, color: string): Promise<number> 
   return result.lastInsertRowId;
 };
 
+export const deleteCategory = async (id: number): Promise<void> => {
+  const db = getDatabase();
+  // Check if category has transactions
+  const transactions = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM transactions WHERE categoryId = ?',
+    [id]
+  );
+  
+  if (transactions && transactions.count > 0) {
+    throw new Error('Cannot delete category with existing transactions');
+  }
+  
+  await db.runAsync('DELETE FROM categories WHERE id = ?', [id]);
+};
+
 // ===== TRANSACTIONS =====
 
 export const addTransaction = async (
