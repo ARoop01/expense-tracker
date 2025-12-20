@@ -1,4 +1,4 @@
-# Expense & Loans Tracker {NOT DEPLOYED TESTING PHASAE}
+# Expense & Loans Tracker {NOT DEPLOYED TESTING PHASe}
 
 A lightweight, local-only React Native mobile app for tracking daily expenses and managing loans (IOUs). Built with Expo, TypeScript, and SQLite for offline-first functionality.
 
